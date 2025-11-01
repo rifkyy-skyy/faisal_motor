@@ -1,0 +1,358 @@
+<!--
+Kang Faisal Shop - Single-file Frontend
+======================================
+File: index.html
+Deskripsi singkat:
+- Single-file HTML/CSS/JS untuk aplikasi frontend Pesanan Online (Kang Faisal Shop)
+- Menggunakan Bootstrap 5 CDN (no build tools). Simpan sebagai index.html.
+- Fitur: daftar produk (motor & aksesoris contoh), pilih jumlah, add to cart, lihat keranjang, update jumlah, hapus item, checkout (form sederhana), simpan keranjang di localStorage.
+- Menu: Home, Produk, Tentang, Keranjang
+- Petunjuk deploy ke GitHub Pages ada di akhir file (komentar).
+
+Cara pakai cepat:
+1. Simpan file ini sebagai index.html
+2. Inisialisasi repo git, commit, lalu push ke GitHub/GitLab
+   git init
+   git add index.html
+   git commit -m "Initial commit - Kang Faisal Shop frontend"
+   git branch -M main
+   git remote add origin https://github.com/<username>/<repo>.git
+   git push -u origin main
+3. Untuk GitHub Pages: aktifkan Pages di repo (branch main / folder root)
+
+Catatan: Ganti gambar produk dengan foto nyata bila perlu. Link gambar sekarang menggunakan picsum.photos/unsplash sebagai placeholder.
+-->
+
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kang Faisal Shop - Pesanan Online</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    :root{--brand:#1f7a8c;--accent:#f6aa1c}
+    body{background:#f7f9fb}
+    .brand{color:var(--brand);font-weight:700}
+    .card-product{transition:transform .15s ease, box-shadow .15s ease}
+    .card-product:hover{transform:translateY(-6px);box-shadow:0 6px 20px rgba(0,0,0,.08)}
+    .product-img{height:160px;object-fit:cover}
+    .badge-ghost{background:rgba(31,122,140,.08);color:var(--brand);border-radius:8px;padding:.25rem .5rem}
+    .cart-count{position:absolute;top:-6px;right:-6px;font-size:.72rem}
+    footer{background:#fff;border-top:1px solid #e9eef3}
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+      <img src="https://picsum.photos/seed/faisal/64" alt="logo" width="40" height="40" class="rounded-circle">
+      <div>
+        <div class="brand">Kang Faisal Shop</div>
+        <small class="text-muted">Sahabat Motor & Aksesoris</small>
+      </div>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto align-items-lg-center">
+        <li class="nav-item"><a class="nav-link active" href="#produk">Produk</a></li>
+        <li class="nav-item"><a class="nav-link" href="#about">Tentang</a></li>
+        <li class="nav-item position-relative ms-2">
+          <button id="btnCart" class="btn btn-outline-primary position-relative" data-bs-toggle="offcanvas" data-bs-target="#offcanvasCart">
+            <i class="bi bi-cart3"></i>
+            <span id="cartBadge" class="badge bg-danger rounded-pill cart-count">0</span>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<header class="py-5 bg-white mb-4">
+  <div class="container d-flex flex-column flex-md-row align-items-center gap-4">
+    <div>
+      <h1 class="h3 mb-1">Selamat datang di <span class="brand">Kang Faisal Shop</span></h1>
+      <p class="text-muted mb-0">Layanan pesanan online motor & aksesoris. Pilih produk, masukkan ke keranjang, dan checkout—mudah dan cepat.</p>
+    </div>
+    <div class="ms-auto">
+      <a href="#produk" class="btn btn-primary btn-lg">Mulai Belanja</a>
+    </div>
+  </div>
+</header>
+
+<main class="container mb-5">
+  <!-- Produk -->
+  <section id="produk">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <h2 class="h5">Produk Pilihan</h2>
+      <div class="badge-ghost">Gratis ongkir untuk pembelian &gt; Rp 2.000.000</div>
+    </div>
+
+    <div id="productList" class="row g-3">
+      <!-- Produk akan dirender di sini oleh JS -->
+    </div>
+  </section>
+
+  <!-- Tentang -->
+  <section id="about" class="mt-5">
+    <div class="row align-items-center">
+      <div class="col-md-6">
+        <h3>Tentang Kang Faisal Shop</h3>
+        <p>Kami menyediakan motor bekas berkualitas, aksesoris, dan layanan purna jual. Fokus kami kepuasan pelanggan — harga transparan, layanan cepat.</p>
+        <ul>
+          <li>Alamat: Jl. Contoh No. 123, Kota Anda</li>
+          <li>Kontak: 0812-xxxx-xxxx</li>
+          <li>Jam Operasional: 08.00 - 17.00</li>
+        </ul>
+      </div>
+      <div class="col-md-6">
+        <img src="https://picsum.photos/seed/motor/800/480" alt="toko" class="img-fluid rounded">
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Offcanvas Keranjang -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasCart">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title">Keranjang Saya</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+  </div>
+  <div class="offcanvas-body d-flex flex-column">
+    <div id="cartItems" class="mb-3">
+      <!-- items -->
+    </div>
+    <div class="mt-auto">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <strong>Total:</strong>
+        <div><strong id="cartTotal">Rp 0</strong></div>
+      </div>
+      <button id="btnCheckout" class="btn btn-success w-100 mb-2" data-bs-toggle="modal" data-bs-target="#checkoutModal">Checkout</button>
+      <button id="btnClear" class="btn btn-outline-danger w-100">Kosongkan Keranjang</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Checkout -->
+<div class="modal fade" id="checkoutModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Form Checkout</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="checkoutForm">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Nama Lengkap</label>
+              <input required name="name" class="form-control">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">No. Telepon</label>
+              <input required name="phone" class="form-control">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Alamat Lengkap</label>
+              <textarea required name="address" class="form-control" rows="2"></textarea>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Catatan (opsional)</label>
+              <textarea name="note" class="form-control" rows="2"></textarea>
+            </div>
+          </div>
+        </form>
+
+        <hr>
+        <h6>Ringkasan Pesanan</h6>
+        <div id="checkoutSummary"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+        <button id="confirmOrder" type="button" class="btn btn-primary">Konfirmasi & Pesan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="py-4 mt-5">
+  <div class="container text-muted small d-flex justify-content-between align-items-center">
+    <div>&copy; <span id="year"></span> Kang Faisal Shop</div>
+    <div>Built with ❤️ • Template ringan</div>
+  </div>
+</footer>
+
+<script>
+// Data produk contoh
+const PRODUCTS = [
+  {id: 'mtr001', title: 'Motor Bebek - Second', price: 8500000, img:src="notor bebek.png", desc: 'Motor bebek irit, kondisi baik.'},
+  {id: 'mtr002', title: 'Motor Matic - Second', price: 12000000, img: src="metic.png", desc: 'Matic nyaman untuk harian.'},
+  {id: 'aks001', title: 'Helm Fullface', price: 350000, img:src="helm.png", desc: 'Helm SNI, visor bening.'},
+  {id: 'aks002', title: 'Sarung Tangan Motor', price: 85000, img: src="sarungtangan.jpeg", desc: 'Sarung tangan anti slip.'},
+  {id: 'aks003', title: 'Jaket Motor', price: 275000, img:src="jaket motor.jpeg", desc: 'Jaket pelindung ringan.'}
+];
+
+// Utility
+const rupiah = (n) => {
+  return 'Rp ' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
+// Cart state (localStorage)
+let cart = JSON.parse(localStorage.getItem('kf_cart') || '[]');
+
+// Render products
+function renderProducts(){
+  const el = document.getElementById('productList');
+  el.innerHTML = PRODUCTS.map(p => `
+    <div class="col-sm-6 col-md-4">
+      <div class="card card-product">
+        <img src="${p.img}" class="card-img-top product-img" alt="${p.title}">
+        <div class="card-body">
+          <h5 class="card-title">${p.title}</h5>
+          <p class="card-text small text-muted">${p.desc}</p>
+          <div class="d-flex align-items-center justify-content-between">
+            <div><strong>${rupiah(p.price)}</strong></div>
+            <div class="d-flex align-items-center">
+              <input type="number" min="1" value="1" id="qty_${p.id}" class="form-control form-control-sm me-2" style="width:80px">
+              <button class="btn btn-primary btn-sm" onclick="addToCart('${p.id}')"><i class="bi bi-cart-plus"></i> Tambah</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function saveCart(){
+  localStorage.setItem('kf_cart', JSON.stringify(cart));
+  updateCartBadge();
+}
+
+function updateCartBadge(){
+  const badge = document.getElementById('cartBadge');
+  const count = cart.reduce((s,i)=> s + i.qty, 0);
+  badge.textContent = count;
+}
+
+function addToCart(productId){
+  const p = PRODUCTS.find(x=>x.id===productId);
+  const qtyInput = document.getElementById(`qty_${productId}`);
+  const qty = Math.max(1, parseInt(qtyInput.value || 1));
+  const existing = cart.find(i=>i.id===productId);
+  if(existing){ existing.qty += qty; }
+  else{ cart.push({id:p.id,title:p.title,price:p.price,img:p.img,qty:qty}); }
+  saveCart();
+  renderCartItems();
+  // show toast briefly
+  showToast(`${p.title} ditambahkan ke keranjang (x${qty})`);
+}
+
+function renderCartItems(){
+  const el = document.getElementById('cartItems');
+  if(cart.length===0){ el.innerHTML = '<div class="text-center text-muted">Keranjang kosong</div>'; document.getElementById('cartTotal').textContent = 'Rp 0'; return; }
+  el.innerHTML = cart.map(item => `
+    <div class="d-flex align-items-center gap-3 mb-3 border-bottom pb-2">
+      <img src="${item.img}" width="64" height="48" class="rounded">
+      <div class="flex-fill">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="fw-bold">${item.title}</div>
+            <div class="small text-muted">${rupiah(item.price)}</div>
+          </div>
+          <div class="text-end">
+            <div>
+              <input type="number" min="1" value="${item.qty}" onchange="changeQty('${item.id}', this.value)" class="form-control form-control-sm" style="width:90px">
+            </div>
+            <div class="mt-1"><button class="btn btn-sm btn-link text-danger" onclick="removeItem('${item.id}')">Hapus</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  const total = cart.reduce((s,i)=> s + i.price * i.qty, 0);
+  document.getElementById('cartTotal').textContent = rupiah(total);
+}
+
+function changeQty(id, value){
+  const v = Math.max(1, parseInt(value||1));
+  const it = cart.find(i=>i.id===id);
+  if(it){ it.qty = v; saveCart(); renderCartItems(); }
+}
+
+function removeItem(id){
+  cart = cart.filter(i=>i.id!==id);
+  saveCart(); renderCartItems();
+}
+
+function clearCart(){
+  if(!confirm('Kosongkan keranjang?')) return;
+  cart = []; saveCart(); renderCartItems();
+}
+
+// Checkout
+function showCheckoutSummary(){
+  const el = document.getElementById('checkoutSummary');
+  if(cart.length===0){ el.innerHTML = '<div class="text-muted">Keranjang kosong</div>'; return; }
+  const rows = cart.map(i => `<div class="d-flex justify-content-between"><div>${i.title} x${i.qty}</div><div>${rupiah(i.price * i.qty)}</div></div>`).join('');
+  const total = cart.reduce((s,i)=> s + i.price * i.qty, 0);
+  el.innerHTML = rows + `<hr><div class="d-flex justify-content-between"><strong>Total</strong><strong>${rupiah(total)}</strong></div>`;
+}
+
+function confirmOrder(){
+  const form = document.getElementById('checkoutForm');
+  if(cart.length===0){ alert('Keranjang kosong.'); return; }
+  if(!form.reportValidity()) return;
+  const data = Object.fromEntries(new FormData(form).entries());
+  const order = {
+    id: 'ORD' + Date.now(),
+    customer: data,
+    items: cart,
+    total: cart.reduce((s,i)=> s + i.qty * i.price, 0),
+    created: new Date().toISOString()
+  };
+  // Untuk demo: kita simpan order di localStorage 'kf_orders'
+  const orders = JSON.parse(localStorage.getItem('kf_orders') || '[]');
+  orders.push(order);
+  localStorage.setItem('kf_orders', JSON.stringify(orders));
+
+  // reset
+  cart = [];
+  saveCart();
+  renderCartItems();
+  const modal = bootstrap.Modal.getInstance(document.getElementById('checkoutModal'));
+  modal.hide();
+  showToast('Pesanan berhasil dibuat — ID: ' + order.id);
+}
+
+// Simple toast
+function showToast(msg){
+  const t = document.createElement('div');
+  t.className = 'toast align-items-center show position-fixed bottom-0 end-0 m-3 shadow';
+  t.setAttribute('role','alert');
+  t.innerHTML = `<div class="d-flex"><div class="toast-body">${msg}</div><button class="btn-close btn-close-white me-2 m-auto" onclick="this.parentElement.parentElement.remove()"></button></div>`;
+  document.body.appendChild(t);
+  setTimeout(()=> t.remove(), 3500);
+}
+
+// Init
+document.addEventListener('DOMContentLoaded', ()=>{
+  document.getElementById('year').textContent = new Date().getFullYear();
+  renderProducts();
+  renderCartItems();
+  updateCartBadge();
+
+  document.getElementById('btnClear').addEventListener('click', clearCart);
+  document.getElementById('confirmOrder').addEventListener('click', confirmOrder);
+  document.getElementById('offcanvasCart').addEventListener('show.bs.offcanvas', renderCartItems);
+  document.getElementById('checkoutModal').addEventListener('show.bs.modal', showCheckoutSummary);
+});
+
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
